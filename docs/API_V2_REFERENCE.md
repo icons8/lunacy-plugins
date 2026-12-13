@@ -1,10 +1,16 @@
 # Automation API v2 reference
 
-> Availability: preview API. Use a matching Lunacy build that advertises these operations through `/v2/get_session`; older installed releases may not include them. Snapshot checked on 2026-11-05.
+> Availability depends on your build. Check `/v2/get_session` for supported operations.
+> The operation descriptions below reflect the November 5, 2026 preview.
 
 This reference documents direct HTTP calls from plugins. MCP and the built-in AI Chat group the same operations into 11 tools, but a plugin sends the HTTP body directly: do not add the MCP `request.operation` wrapper. Legacy layer, image, export, event and UI contracts remain available in the [legacy API reference](API_REFERENCE.md) and [UI guide](PLUGIN_UI_GUIDE.md). Start with the [worked workflows](AUTOMATION_WORKFLOWS.md).
 
 ## Transport and availability
+
+In Lunacy 16, install a plugin and restart Lunacy before running these examples. An unauthenticated
+`/v2/get_session` request returns HTTP 401 if no plugin has loaded. Check the
+[connection guide](API_REFERENCE.md#connection-and-response-formats)
+before troubleshooting individual operations.
 
 The usual base URL is `http://localhost:31415`; use the address configured by the running application. All 26 methods below accept POST JSON. `get_session` also accepts GET. Request and response property names are camelCase; enum/discriminator values are strings. JSON member order does not matter. Unknown fields, unknown actions, numeric enums and malformed typed references are rejected. A valid parser schema does not grant permissions or establish a valid model operation.
 

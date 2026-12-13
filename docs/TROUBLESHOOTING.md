@@ -25,8 +25,8 @@ When your plugin isn't working, check these first:
 ### Basic Checks
 
 - [ ] Is Lunacy running?
-- [ ] Is Automation API enabled? (Check: `AI → Model Context Protocol → MCP server enabled`)
-- [ ] Test API: `curl http://localhost:31415/getselected` (should respond, not "Connection refused")
+- [ ] Did Lunacy load your plugin after restart?
+- [ ] Does `curl -i http://localhost:31415/getselected` return HTTP 200 on the current port?
 - [ ] Is `plugin.jsonc` syntax valid? (Use JSON validator)
 - [ ] Are file paths in `plugin.jsonc` correct?
 - [ ] Does the plugin directory exist in correct location?
@@ -232,44 +232,7 @@ chmod +x your-script.sh
 - Wait for it to fully load
 - Retry plugin
 
-**Cause 2: Automation API disabled**
-
-**Solution:**
-
-The Automation API is controlled by a setting in Lunacy's AI menu:
-
-1. **Open Lunacy**
-2. **Go to menu:** `AI → Model Context Protocol`
-3. **Enable checkbox:** "MCP server enabled"
-4. **Verify it's running:**
-
-Windows (PowerShell):
-
-```powershell
-Invoke-WebRequest -Uri http://localhost:31415/getselected
-```
-
-macOS/Linux:
-
-```bash
-curl http://localhost:31415/getselected
-```
-
-**Expected behavior:**
-
-- If server is running: You'll get a response (200 OK or JSON data)
-- If server is disabled: "Connection refused" error
-
-**Note:** The server will automatically enable when you add your first plugin to the plugins directory,
-but you can enable it manually at any time.
-
-**Location of the setting:**
-
-- Menu: `AI → Model Context Protocol → MCP server enabled`
-- Default port: `31415`
-- Setting key: `IsMcpServerEnabled` (boolean)
-
-**Cause 3: Port conflict**
+**Cause 2: Port conflict**
 
 Windows (PowerShell):
 
@@ -285,10 +248,10 @@ lsof -i :31415
 
 **Solution:**
 
-- Close other applications using port 31415
-- Restart Lunacy
+- Check **AI → Model Context Protocol → Copy MCP server entry** for the actual HTTP port.
+- Use that port in your plugin's base URL. Omit `/mcp` and keep the authorization header private.
 
-**Cause 4: Firewall blocking**
+**Cause 3: Firewall blocking**
 
 **Solution:**
 
@@ -313,6 +276,18 @@ sudo ufw allow from 127.0.0.1 to any port 31415
 # Check firewall status
 sudo ufw status
 ```
+
+### Problem: HTTP 401 Unauthorized
+
+In Lunacy 16 the listener starts automatically. A 401 means the server responded.
+
+- **Plugin routes** such as `/getselected` and `/v2/get_session` require a loaded plugin for direct,
+  unauthenticated access. Check the plugin folder and manifest, then restart Lunacy.
+- **MCP clients** always need the authorization header for `/mcp`. Copy the server entry from the
+  running editor again and use a client that supports Streamable HTTP with custom headers.
+
+On older versions that show an MCP server checkbox, you can still enable the local API manually
+under **AI → Model Context Protocol**.
 
 ### Problem: Timeout errors
 
@@ -445,7 +420,7 @@ try {
 // Check response status
 const response = await axios.get(`${API}/getselected`);
 console.log('Status:', response.status);
-console.log('Data:', response.data);
+console.log('Content type:', response.headers['content-type']);
 
 if (response.status !== 200) {
   throw new Error(`API error: ${response.status}`);
@@ -1153,31 +1128,24 @@ console.log('Log file location:', logFile);
 
 ### Network Inspection
 
-**Capture HTTP traffic:**
+Check the status of a single plugin request with Lunacy running and your plugin loaded.
+Use the editor's actual HTTP port. The following commands discard the response body.
 
-Windows:
-
-- Use Wireshark with filter: `tcp.port == 31415`
-- Or use browser DevTools for HTTP requests
-
-macOS:
+macOS or Linux:
 
 ```bash
-# Using tcpdump
-sudo tcpdump -i lo0 -A 'tcp port 31415'
+curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:31415/getselected
 ```
 
-Linux:
+Windows (PowerShell):
 
-```bash
-# Using tcpdump
-sudo tcpdump -i lo -A 'tcp port 31415'
+```powershell
+curl.exe -sS -o NUL -w '%{http_code}\n' http://localhost:31415/getselected
 ```
 
-All platforms:
-
-- Wireshark: Filter `tcp.port == 31415`
-- Postman: Test API endpoints manually
+HTTP 200 confirms the route responded. For 401, see [Connection Issues](#connection-issues).
+MCP and plugin requests share the same port. Keep authorization headers, client configuration,
+document contents and screenshots out of logs and bug reports.
 
 ---
 

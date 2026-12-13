@@ -5,47 +5,16 @@ This guide will help you create and run your first Lunacy plugin in just a few m
 ## Prerequisites
 
 - Lunacy installed and running
-- **One of:** Node.js 14+, Python 3.6+, or .NET SDK 8.0+
+- **One of:** Node.js 14+, Python 3.6+, or .NET 9 SDK and runtime for the C# example
 - Text editor (VS Code, Sublime, etc.)
-
-## Step 0: Start the Automation API
-
-An installed valid plugin starts the local API automatically. To try standalone
-requests before installing a plugin, enable it manually:
-
-1. Open Lunacy
-2. Go to menu: **AI → Model Context Protocol**
-3. Enable the **"MCP server enabled"** checkbox
-4. The server will start automatically on `http://localhost:31415`
-
-The default port is `31415`; use the application's actual port if it selected a
-later available one. Find the actual plugin folder with **Help → Open App Data
-Folder → Plugins**; package-specific paths below are common examples.
-
-For document/component/style/variable/library methods, continue with the
-[v2 workflows](AUTOMATION_WORKFLOWS.md) and [reference](API_V2_REFERENCE.md).
-Those additions require a matching preview build and are discovered with
-`/v2/get_session`; the basic examples below use the legacy API.
-
-**Test the API is running:**
-
-Windows (PowerShell):
-
-```powershell
-Invoke-WebRequest -Uri http://localhost:31415/getselected
-```
-
-macOS/Linux:
-
-```bash
-curl http://localhost:31415/getselected
-```
-
-If you get a response (even if empty), the API is working!
 
 ## Step 1: Create Plugin Directory
 
-Choose your platform and create the plugins directory:
+In Lunacy, choose **Help → Open App Data Folder** and open or create `Plugins`.
+Use the folder you found if it differs from the examples below. Lunacy 16 starts
+its local HTTP listener automatically. Test the API after Lunacy loads your plugin in step 4.
+
+Create a subfolder for your plugin:
 
 **Linux:**
 
@@ -288,14 +257,11 @@ internal sealed partial class HelloWorldJsonContext : JsonSerializerContext
 
 **Production Build (Recommended for Speed):**
 
-For faster startup, compile to native binary:
+Build the Release configuration once to avoid rebuilding it each time you run the plugin.
 
 ```bash
 # Build release version
 dotnet build -c Release
-
-# Test compiled binary
-./bin/Release/net9.0/HelloWorld
 ```
 
 Update `plugin.jsonc` to use compiled binary:
@@ -318,15 +284,33 @@ Update `plugin.jsonc` to use compiled binary:
 }
 ```
 
-**Performance:** Compiled binary starts 20-30x faster (~50ms vs ~2-3s with `dotnet run`)
-
 ---
 
 ## Step 4: Test Your Plugin
 
+Restart Lunacy to load your plugin and open a test document. Look for **Hello World** in the **Plugins** menu.
+If it is missing, check the manifest and folder before running the script.
+
+### Check the local API
+
+Run one of these commands with Lunacy open. Replace 31415 if the
+[HTTP port](API_REFERENCE.md#connection-and-response-formats) changed.
+
+```powershell
+Invoke-WebRequest -Uri http://localhost:31415/getselected
+```
+
+```bash
+curl -i http://localhost:31415/getselected
+```
+
+HTTP 200 confirms that the route responded, even if the selection is empty.
+For HTTP 401, check that Lunacy loaded the plugin. Older builds may still offer
+an MCP server checkbox for standalone development.
+
 ### Test Directly (Recommended)
 
-Before testing in Lunacy, verify the script works:
+Run the command for your chosen language from the plugin directory.
 
 ```bash
 # For Node.js
@@ -335,20 +319,18 @@ node hello.js
 # For Python
 python3 hello.py
 
-# For C#
+# For C# in development
 dotnet run
+
+# For the C# Release build on macOS or Linux
+./bin/Release/net9.0/HelloWorld
 ```
 
-Make sure Lunacy is running - you should see a toast notification!
+On Windows, use `bin\Release\net9.0\HelloWorld.exe` for the Release build. You should see a toast in Lunacy.
 
 ### Test in Lunacy
 
-1. **Restart Lunacy** to load the new plugin
-2. Open any document in Lunacy
-3. Go to **Plugins** menu
-4. You should see **"Hello World"** in the menu
-5. Click **"Hello World" → "Say Hello"**
-6. You should see a toast notification
+Choose **Plugins → Hello World → Say Hello**. A toast should appear in Lunacy.
 
 ## Success
 
@@ -367,6 +349,7 @@ Check out the **[UI Plugin Quick Start Guide](./QUICK_START_UI.md)** to learn ho
 
 ## Learn More
 
+- [Automation API v2](API_V2_REFERENCE.md) and [worked examples](AUTOMATION_WORKFLOWS.md) for document edits.
 - [UI Plugin Quick Start](./QUICK_START_UI.md) - Interactive plugins with UI
 - [Plugin Development Guide](./PLUGIN_DEVELOPMENT_GUIDE.md) - Complete guide with all features
 - [API Reference](./API_REFERENCE.md) - Full API documentation
@@ -383,7 +366,7 @@ Check out the **[UI Plugin Quick Start Guide](./QUICK_START_UI.md)** to learn ho
 ### "Connection refused" error
 
 - Make sure Lunacy is running
-- Check that Automation API server is enabled in Lunacy settings
+- Confirm that your plugin loaded after restart and check the HTTP port.
 - Test API: `curl http://localhost:31415/getselected`
 
 ### Script doesn't run

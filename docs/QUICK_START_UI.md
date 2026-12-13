@@ -1718,7 +1718,7 @@ process.on('SIGTERM', async () => {
 
 - Ensure Lunacy is running
 - Check port 31416 is not blocked
-- Verify MCP server is enabled in settings
+- Check that the manifest sets `lifecycle` to `Service` and includes `serviceCommand`. Restart Lunacy to load it.
 
 ### UI doesn't appear
 
