@@ -2,7 +2,10 @@
 
 A guide to plugin manifests, external processes, lifecycle and the legacy HTTP API. For the new preview operations, use the [Automation API v2 reference](API_V2_REFERENCE.md), [request schemas](schemas/README.md), and [worked workflows](AUTOMATION_WORKFLOWS.md). The [legacy reference](API_REFERENCE.md) is the endpoint/event/UI contract index.
 
-Find the installed plugin directory with **Help → Open App Data Folder → Plugins**. Paths below are common package-dependent examples. Valid installed plugins start the local API automatically; standalone development can enable the MCP server setting. Probe `/v2/get_session` before using build-specific additions.
+Choose **Help → Open App Data Folder** and open `Plugins`. The paths below vary by package.
+Restart Lunacy after installing your plugin. Lunacy 16 starts its HTTP listener automatically and
+accepts direct plugin calls once a valid plugin has loaded. Check the
+[connection guide](API_REFERENCE.md#connection-and-response-formats) before testing `/v2/get_session`.
 
 ## Quick Start
 
@@ -351,8 +354,8 @@ Fired when Lunacy window state changes (focus, minimize, fullscreen, closing).
 
 Both servers automatically search for available ports starting from their defaults:
 
-- HTTP API: tries 31415, 31416, 31417... (up to 31515)
-- WebSocket API: tries 31416, 31417, 31418... (up to 31516)
+- In Lunacy 16, HTTP tries 31415, then 31417 through 31515. It skips 31416 for WebSocket events.
+- The WebSocket server starts only for service plugins and tries 31416 through 31515.
 
 **Important:** WebSocket port is separate from HTTP API port!
 
@@ -1446,7 +1449,7 @@ curl -X POST http://localhost:31415/export \
 **"Connection refused"**
 
 - Ensure Lunacy is running
-- Verify HTTP Automation API server is enabled (check Lunacy preferences)
+- Confirm Lunacy loaded your plugin and check the [actual port](API_REFERENCE.md#connection-and-response-formats).
 - Test with: `curl http://localhost:31415/getselected`
 
 **"No layers selected"**  

@@ -37,9 +37,10 @@ Download a plugin from this repository and place its directory, including
 - **Windows:** `%LOCALAPPDATA%\Icons8\Lunacy\Plugins\`
 - **macOS:** `~/Library/Application Support/Icons8/Lunacy/Plugins/`
 
-Locations can vary with packaging. A valid installed plugin starts the local API
-automatically. For standalone development, enable **AI → Model Context Protocol →
-MCP server enabled** without installing a plugin.
+Restart Lunacy so it loads the plugin. In Lunacy 16, the local HTTP listener starts
+automatically. Loading a plugin enables direct requests to the Automation API.
+For an external AI client, follow the [MCP setup guide](https://lunacy.docs.icons8.com/mcp/).
+You don't need to configure MCP to run a plugin.
 
 ### 3. Run Your First Plugin
 

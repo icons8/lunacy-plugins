@@ -1,8 +1,14 @@
 # Automation workflows for plugins
 
-These examples use the preview [Automation API v2](API_V2_REFERENCE.md). They need a matching Lunacy build; probe `/v2/get_session` instead of assuming an installed release includes them. HTTP requests contain the documented body directly. The grouped MCP/AI Chat `request.operation` wrapper is not part of HTTP.
+These examples use the preview [Automation API v2](API_V2_REFERENCE.md). Check `/v2/get_session` for available
+operations. Send each HTTP body directly to its route. Only MCP and AI Chat use the grouped
+`request.operation` wrapper.
 
 The sequence is discovery → explicit target → revision → validation → commit → readback. Run examples on a document you intend to edit. Placeholders in JSON, such as `<document-handle>`, must be replaced with actual discovered values.
+
+Before running the scripts in Lunacy 16, install a plugin, restart Lunacy and open a test document.
+Use the [plugin HTTP base URL](API_REFERENCE.md#connection-and-response-formats) for `LUNACY_API`.
+Leave off the `/mcp` suffix and keep MCP credentials out of plugin code.
 
 ## A complete variable workflow
 
